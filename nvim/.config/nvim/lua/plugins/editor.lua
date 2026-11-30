@@ -67,7 +67,6 @@ return {
     },
     keys = {
       { "<leader>e", "<cmd>Neotree filesystem toggle left<CR>", desc = "Explorer" },
-      { "<leader>o", "<cmd>Neotree filesystem focus left<CR>", desc = "Focus explorer" },
       { "<leader>be", "<cmd>Neotree buffers toggle float<CR>", desc = "Buffer explorer" },
       { "<leader>ge", "<cmd>Neotree git_status toggle float<CR>", desc = "Git explorer" },
     },

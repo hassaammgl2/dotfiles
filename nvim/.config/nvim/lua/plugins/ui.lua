@@ -140,7 +140,6 @@ return {
         { "<leader>u", group = "ui" },
         { "<leader>m", group = "macros" },
         { "<leader>c", group = "code" },
-        { "<leader>d", group = "database" },
         { "<leader>s", group = "session" },
         { "<leader>p", group = "project" },
       },
