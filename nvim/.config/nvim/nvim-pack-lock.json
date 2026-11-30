@@ -82,6 +82,10 @@
       "rev": "24c806cb85c1f84d9faaff457cf7aa87c685a070",
       "src": "https://github.com/olimorris/onedarkpro.nvim"
     },
+    "opencode.nvim": {
+      "rev": "b1825f67894184fcca46c1da1bbe85c3da17571c",
+      "src": "https://github.com/sudo-tee/opencode.nvim"
+    },
     "persistence.nvim": {
       "rev": "b20b2a7887bd39c1a356980b45e03250f3dce49c",
       "src": "https://github.com/folke/persistence.nvim"
