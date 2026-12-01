@@ -1,6 +1,7 @@
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
+import Quickshell.Widgets
 import QtQuick
 import qs.theme
 import qs.state
@@ -26,10 +27,21 @@ Scope {
 
     property int tick: 0
     property real maxLevel: 1
+    property int barCount: 24
+    property real idlePhase: 0
+
+    NumberAnimation on idlePhase {
+        running: OverlayState.media
+        loops: Animation.Infinite
+        from: 0
+        to: Math.PI * 2
+        duration: 7000
+    }
 
     Process {
+        id: cavaProc
         running: OverlayState.media
-        command: ["stdbuf", "-oL", "cava", "-p", root.cavaConf]
+        command: ["/usr/sbin/stdbuf", "-oL", "/usr/bin/cava", "-p", root.cavaConf]
         stdout: SplitParser {
             splitMarker: "\n"
             onRead: data => {
@@ -185,7 +197,7 @@ Scope {
 
             Rectangle {
                 anchors.fill: parent
-                color: Qt.alpha(Colors.background, 0.55)
+                color: Qt.alpha(Colors.background, 0.5)
 
                 MouseArea {
                     anchors.fill: parent
@@ -207,19 +219,29 @@ Scope {
                     spacing: 4
 
                     Repeater {
-                        model: root.levels.length
+                        model: root.barCount
 
-                        Rectangle {
+                        Item {
                             required property int index
+                            width: Math.max(3, (cavaRow.width - Math.max(0, root.barCount - 1) * cavaRow.spacing) / Math.max(1, root.barCount))
+                            height: cavaRow.height
+
                             readonly property real ratio: {
                                 root.tick;
-                                return (root.levels[index] || 0) / Math.max(1, root.maxLevel);
+                                root.idlePhase;
+                                const live = (root.levels[index] || 0) / Math.max(1, root.maxLevel);
+                                if (root.levels.length > 0 && live > 0.03)
+                                    return live;
+                                return 0.14 + 0.18 * (0.5 + 0.5 * Math.sin(root.idlePhase + index * 0.55));
                             }
-                            width: Math.max(3, (cavaRow.width - Math.max(0, root.levels.length - 1) * cavaRow.spacing) / Math.max(1, root.levels.length))
-                            height: Math.max(ratio > 0 ? 8 : 0, vis.height * 0.68 * ratio)
-                            anchors.bottom: parent.bottom
-                            radius: 3
-                            color: Qt.alpha(index % 2 === 0 ? Colors.accent : Colors.secondary, 0.4 + 0.55 * ratio)
+
+                            Rectangle {
+                                anchors.bottom: parent.bottom
+                                width: parent.width
+                                height: Math.max(6, parent.height * 0.88 * parent.ratio)
+                                radius: 4
+                                color: Qt.alpha(index % 2 === 0 ? Colors.accent : Colors.secondary, 0.22 + 0.55 * parent.ratio)
+                            }
                         }
                     }
                 }
@@ -230,6 +252,16 @@ Scope {
                 spacing: 28
                 opacity: win.visible ? 1 : 0
                 scale: win.visible ? 1 : 0.94
+                transform: Translate {
+                    y: win.visible ? 0 : 12
+
+                    Behavior on y {
+                        NumberAnimation {
+                            duration: 180
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+                }
 
                 Behavior on opacity {
                     NumberAnimation {
@@ -245,68 +277,97 @@ Scope {
                     }
                 }
 
-                Rectangle {
+                Item {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    width: 120
-                    height: 120
-                    radius: 16
-                    color: Theme.colors.background
-                    border.width: 1
-                    border.color: Qt.alpha(Colors.foreground, 0.16)
-                    clip: true
+                    width: 152
+                    height: 152
 
-                    Image {
+                    Rectangle {
                         anchors.fill: parent
-                        source: MediaState.art
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
-                        visible: MediaState.art.length > 0
+                        radius: 38
+                        color: Theme.withAlpha(Colors.accent, 0.1)
                     }
 
-                    Text {
-                        anchors.centerIn: parent
-                        visible: MediaState.art.length === 0
-                        text: ""
-                        color: Colors.color8
-                        font.family: Colors.fontFamily
-                        font.pixelSize: 36
+                    ClippingRectangle {
+                        anchors.fill: parent
+                        radius: 30
+                        color: Theme.withAlpha(Colors.background, 0.6)
+                        border.width: 1
+                        border.color: Theme.withAlpha(Colors.foreground, 0.14)
+
+                        Image {
+                            anchors.fill: parent
+                            source: MediaState.art
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                            visible: MediaState.art.length > 0
+                        }
+
+                        Text {
+                            anchors.centerIn: parent
+                            visible: MediaState.art.length === 0
+                            text: ""
+                            color: Colors.color8
+                            font.family: Theme.font.icon
+                            font.pixelSize: 40
+                        }
                     }
                 }
 
                 Column {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    spacing: 6
+                    spacing: 4
 
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: MediaState.identity || "now playing"
-                        color: Colors.color8
-                        font.family: Colors.fontFamily
-                        font.pixelSize: 13
+                        text: "NOW PLAYING" + (MediaState.identity.length ? `  ·  ${MediaState.identity.toUpperCase()}` : "")
+                        color: Colors.accent
+                        font.family: Theme.font.ui
+                        font.pixelSize: 10
+                        font.weight: Font.DemiBold
+                        font.letterSpacing: 1.4
                     }
 
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        width: 520
+                        width: 560
                         elide: Text.ElideRight
                         horizontalAlignment: Text.AlignHCenter
-                        text: win.currentAction.name
+                        text: MediaState.title
                         color: Colors.foreground
-                        font.family: Colors.fontFamily
-                        font.pixelSize: 28
+                        font.family: Theme.font.ui
+                        font.pixelSize: 26
                         font.weight: Font.DemiBold
                     }
 
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        width: 520
+                        width: 560
                         elide: Text.ElideRight
                         horizontalAlignment: Text.AlignHCenter
-                        visible: MediaState.ready
-                        text: MediaState.artist.length ? `${MediaState.title}  ·  ${MediaState.artist}` : MediaState.title
+                        visible: MediaState.artist.length > 0
+                        text: MediaState.artist
                         color: Colors.color8
-                        font.family: Colors.fontFamily
+                        font.family: Theme.font.ui
                         font.pixelSize: 13
+                    }
+                }
+
+                Rectangle {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    implicitWidth: actionLabel.implicitWidth + 24
+                    implicitHeight: 26
+                    radius: 13
+                    color: Theme.withAlpha(Colors.foreground, 0.08)
+
+                    Text {
+                        id: actionLabel
+                        anchors.centerIn: parent
+                        text: win.currentAction.name
+                        color: Theme.colors.textSecondary
+                        font.family: Theme.font.ui
+                        font.pixelSize: 10
+                        font.weight: Font.Medium
                     }
                 }
 
@@ -329,9 +390,9 @@ Scope {
                                 height: width
                                 radius: width / 2
                                 opacity: modelData.ok ? 1 : 0.35
-                                color: Qt.alpha(modelData.tint, win.current === index ? 0.42 : 0.16)
-                                border.width: win.current === index ? 2 : 0
-                                border.color: modelData.tint
+                                color: Qt.alpha(modelData.tint, win.current === index ? 0.34 : 0.12)
+                                border.width: win.current === index ? 2 : 1
+                                border.color: Qt.alpha(modelData.tint, win.current === index ? 0.9 : 0.22)
 
                                 Behavior on width {
                                     NumberAnimation {
@@ -344,7 +405,7 @@ Scope {
                                     anchors.centerIn: parent
                                     text: modelData.icon
                                     color: modelData.tint
-                                    font.family: Colors.fontFamily
+                                    font.family: Theme.font.icon
                                     font.pixelSize: win.current === index ? 26 : 20
                                 }
                             }
@@ -378,7 +439,7 @@ Scope {
                         Text {
                             text: MediaState.fmt(MediaState.position)
                             color: Colors.color8
-                            font.family: Colors.fontFamily
+                            font.family: Theme.font.ui
                             font.pixelSize: 11
                         }
 
@@ -390,7 +451,7 @@ Scope {
                         Text {
                             text: MediaState.fmt(MediaState.length)
                             color: Colors.color8
-                            font.family: Colors.fontFamily
+                            font.family: Theme.font.ui
                             font.pixelSize: 11
                         }
                     }

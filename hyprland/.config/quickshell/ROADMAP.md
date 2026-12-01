@@ -147,5 +147,8 @@ MediaOverlay, DashOverlay, WallpaperOverlay, ClipboardOverlay, EmojiOverlay, Key
 | 2026-10-06 | `shell.qml` | Wired `qs.*` imports; removed GifOverlay + gif IPC; marked done (no UI redesign needed) | Restructure + drop video→GIF | No |
 | 2026-10-06 | `GifOverlay.qml` + scripts/keybind | Removed overlay, IPC, ALT+G, video-to-gif scripts | User asked to drop setup | No |
 | 2026-10-06 | `Bar.qml` + `bar/*` | Moved to ignore list; Phase 3 deferred | Focus important overlays/Theme first | No |
+| 2026-12-01 | `overlays/desktopWidgets/DesktopWidgets.qml` | Rebuilt as Material You (flat tonal cards, M3 rings→pill progress, Android media player, ripple/state layers, no shadows) | User wanted Android look; earlier glass/iOS style rejected | No |
+| 2026-12-01 | `components/Card.qml`, `Surface.qml`, `Slider.qml`, `Toggle.qml` | Material 3 primitives (flat tonal card, gradient surface, 8px slider, M3 switch); removed drop shadows | Menus/overlays now match widgets | No |
+| 2026-12-01 | `overlays/controlCenter`, `launcher`, `notifications`, `osd`, `power`, `dashboard` | Material pass: quick tiles, search pill, app tiles/menu, notification cards, OSD pill, power circles, dashboard card; Theme fonts | Polish menus + rest | No |
 
 Summary: `shell.qml` done. Bar ignored for now. **Next:** Phase 1 Theme tokens → Components → Notifications / Launcher / ControlCenter.

@@ -188,11 +188,19 @@ Scope {
                         x: wrap.enterOff + wrap.dragX
                         implicitHeight: inner.implicitHeight + 24
                         height: implicitHeight
-                        radius: 18
-                        color: Qt.alpha(Colors.background, 0.92)
+                        radius: 24
+                        color: Theme.withAlpha(Theme.colors.surfaceElevated, 0.86)
                         border.width: 1
-                        border.color: wrap.urgency === NotificationUrgency.Critical ? Qt.alpha(wrap.accent, 0.7) : Colors.color0
+                        border.color: wrap.urgency === NotificationUrgency.Critical ? Theme.withAlpha(wrap.accent, 0.65) : Theme.withAlpha(Theme.colors.text, 0.08)
                         clip: true
+                        scale: wrap.shown ? 1 : 0.96
+
+                        Behavior on scale {
+                            NumberAnimation {
+                                duration: 180
+                                easing.type: Easing.OutCubic
+                            }
+                        }
 
                         Column {
                             id: inner
@@ -209,9 +217,9 @@ Scope {
                                 spacing: 12
 
                                 Rectangle {
-                                    Layout.preferredWidth: 40
-                                    Layout.preferredHeight: 40
-                                    radius: 12
+                                    Layout.preferredWidth: 42
+                                    Layout.preferredHeight: 42
+                                    radius: 14
                                     color: Qt.alpha(wrap.accent, 0.18)
 
                                     Image {
@@ -235,7 +243,7 @@ Scope {
                                         visible: !wrap.hasImage && !wrap.hasIcon
                                         text: (wrap.appName || "?").charAt(0).toUpperCase()
                                         color: wrap.accent
-                                        font.family: Colors.fontFamily
+                                        font.family: Theme.font.ui
                                         font.pixelSize: 15
                                         font.bold: true
                                     }
@@ -249,7 +257,7 @@ Scope {
                                         width: parent.width
                                         text: wrap.appName
                                         color: Colors.color8
-                                        font.family: Colors.fontFamily
+                                        font.family: Theme.font.ui
                                         font.pixelSize: 11
                                         elide: Text.ElideRight
                                     }
@@ -258,8 +266,8 @@ Scope {
                                         width: parent.width
                                         visible: wrap.summary.length > 0
                                         text: wrap.summary
-                                        color: Colors.foreground
-                                        font.family: Colors.fontFamily
+                                        color: Theme.colors.text
+                                        font.family: Theme.font.ui
                                         font.pixelSize: 13
                                         font.weight: Font.DemiBold
                                         wrapMode: Text.WrapAtWordBoundaryOrAnywhere
@@ -271,8 +279,8 @@ Scope {
                                         width: parent.width
                                         visible: wrap.body.length > 0
                                         text: wrap.body
-                                        color: Colors.color8
-                                        font.family: Colors.fontFamily
+                                        color: Theme.colors.textSecondary
+                                        font.family: Theme.font.ui
                                         font.pixelSize: 11
                                         textFormat: Text.StyledText
                                         wrapMode: Text.WrapAtWordBoundaryOrAnywhere
@@ -283,8 +291,8 @@ Scope {
 
                                 Text {
                                     text: Theme.icons.close
-                                    color: closeHover.containsMouse ? Colors.foreground : Colors.color8
-                                    font.family: Colors.fontFamily
+                                    color: closeHover.containsMouse ? Theme.colors.text : Theme.colors.textMuted
+                                    font.family: Theme.font.icon
                                     font.pixelSize: 13
                                     Layout.alignment: Qt.AlignTop
 
@@ -312,17 +320,24 @@ Scope {
                                         implicitWidth: actionLabel.implicitWidth + 18
                                         implicitHeight: 26
                                         radius: 13
-                                        color: actionHover.containsMouse ? Qt.alpha(wrap.accent, 0.35) : Qt.alpha(wrap.accent, 0.14)
+                                        color: actionHover.containsMouse ? Qt.alpha(wrap.accent, 0.32) : Qt.alpha(wrap.accent, 0.14)
                                         border.width: 1
-                                        border.color: Qt.alpha(wrap.accent, 0.55)
+                                        border.color: Qt.alpha(wrap.accent, 0.45)
+
+                                        Behavior on color {
+                                            ColorAnimation {
+                                                duration: 120
+                                            }
+                                        }
 
                                         Text {
                                             id: actionLabel
                                             anchors.centerIn: parent
                                             text: modelData.text
-                                            color: Colors.foreground
-                                            font.family: Colors.fontFamily
+                                            color: Theme.colors.text
+                                            font.family: Theme.font.ui
                                             font.pixelSize: 11
+                                            font.weight: Font.Medium
                                         }
 
                                         MouseArea {
@@ -349,7 +364,7 @@ Scope {
                             anchors.bottomMargin: 8
                             height: 3
                             radius: 2
-                            color: Colors.color0
+                            color: Theme.withAlpha(Theme.colors.text, 0.1)
                             visible: wrap.timeoutMs > 0
 
                             Rectangle {

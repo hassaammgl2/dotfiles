@@ -6,6 +6,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import qs.theme
 import qs.state
+import qs.components
 
 Scope {
     Variants {
@@ -133,7 +134,7 @@ Scope {
 
             Rectangle {
                 anchors.fill: parent
-                color: Qt.alpha(Colors.background, 0.55)
+                color: Qt.alpha(Colors.background, 0.5)
 
                 MouseArea {
                     anchors.fill: parent
@@ -176,52 +177,68 @@ Scope {
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: `${Time.weekday}  ·  ${Time.day} ${Time.month}`
-                        color: Colors.color8
-                        font.family: Colors.fontFamily
-                        font.pixelSize: 13
+                        color: Theme.colors.textMuted
+                        font.family: Theme.font.ui
+                        font.pixelSize: 12
+                        font.weight: Font.Medium
                     }
 
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: `${Time.hour}:${Time.minute} ${Time.ampm.toLowerCase()}`
-                        color: Colors.foreground
-                        font.family: Colors.fontFamily
-                        font.pixelSize: 34
+                        color: Theme.colors.text
+                        font.family: Theme.font.ui
+                        font.pixelSize: 38
                         font.weight: Font.DemiBold
+                        font.letterSpacing: -1.2
                     }
                 }
 
                 Rectangle {
                     id: searchBox
                     anchors.horizontalCenter: parent.horizontalCenter
-                    width: Math.min(420, stage.width)
-                    height: 48
-                    radius: 24
-                    color: Qt.alpha(Colors.color0, 0.72)
+                    width: Math.min(430, stage.width)
+                    height: 52
+                    radius: 26
+                    color: Theme.withAlpha(Theme.colors.surfaceElevated, 0.85)
                     border.width: 1
-                    border.color: Qt.alpha(Colors.accent, search.activeFocus ? 0.7 : 0.28)
+                    border.color: search.activeFocus ? Theme.withAlpha(Theme.colors.accent, 0.8) : Theme.withAlpha(Theme.colors.text, 0.1)
+
+                    Behavior on border.color {
+                        ColorAnimation {
+                            duration: 160
+                        }
+                    }
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: 16
-                        anchors.rightMargin: 16
+                        anchors.leftMargin: 14
+                        anchors.rightMargin: 18
                         spacing: 10
 
-                        Text {
-                            text: ""
-                            color: Colors.accent
-                            font.family: Colors.fontFamily
-                            font.pixelSize: 14
+                        Rectangle {
+                            width: 30
+                            height: 30
+                            radius: 10
+                            color: Theme.withAlpha(Theme.colors.accent, 0.16)
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: ""
+                                color: Theme.colors.accent
+                                font.family: Theme.font.icon
+                                font.pixelSize: 13
+                            }
                         }
 
                         TextField {
                             id: search
                             Layout.fillWidth: true
-                            placeholderText: "find"
-                            color: Colors.foreground
-                            placeholderTextColor: Colors.color8
-                            font.family: Colors.fontFamily
-                            font.pixelSize: 15
+                            placeholderText: "Search apps"
+                            color: Theme.colors.text
+                            placeholderTextColor: Theme.colors.textMuted
+                            font.family: Theme.font.ui
+                            font.pixelSize: 14
                             background: Item {}
                             selectByMouse: true
                             onTextChanged: {
@@ -265,19 +282,19 @@ Scope {
 
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: win.currentApp ? win.currentApp.name : (search.text.length ? "nothing" : `${win.apps.length} apps`)
-                        color: Colors.foreground
-                        font.family: Colors.fontFamily
-                        font.pixelSize: 22
+                        text: win.currentApp ? win.currentApp.name : (search.text.length ? "No results" : `${win.apps.length} apps`)
+                        color: Theme.colors.text
+                        font.family: Theme.font.ui
+                        font.pixelSize: 20
                         font.weight: Font.DemiBold
                     }
 
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: win.apps.length ? `${win.apps.length} apps  ·  scroll  ·  right-click to pin` : "nothing"
-                        color: Colors.color8
-                        font.family: Colors.fontFamily
-                        font.pixelSize: 12
+                        text: win.apps.length ? `${win.apps.length} apps  ·  scroll  ·  right-click for menu` : "nothing"
+                        color: Theme.colors.textMuted
+                        font.family: Theme.font.ui
+                        font.pixelSize: 11
                         elide: Text.ElideRight
                         width: Math.min(420, stage.width)
                         horizontalAlignment: Text.AlignHCenter
@@ -308,18 +325,24 @@ Scope {
                         Rectangle {
                             id: tile
                             anchors.centerIn: parent
-                            width: 96
-                            height: 96
-                            radius: 22
-                            color: grid.currentIndex === index ? Qt.alpha(Colors.accent, 0.32) : (hover.containsMouse ? Qt.alpha(Colors.color0, 0.55) : Qt.alpha(Colors.color0, 0.22))
+                            width: 100
+                            height: 100
+                            radius: 26
+                            color: grid.currentIndex === index ? Theme.withAlpha(Theme.colors.accent, 0.22) : (hover.containsMouse ? Theme.withAlpha(Theme.colors.text, 0.09) : Theme.withAlpha(Theme.colors.text, 0.045))
                             border.width: grid.currentIndex === index ? 1 : 0
-                            border.color: Qt.alpha(Colors.accent, 0.9)
-                            scale: grid.currentIndex === index ? 1.06 : 1
+                            border.color: Theme.withAlpha(Theme.colors.accent, 0.65)
+                            scale: grid.currentIndex === index ? 1.06 : (hover.containsMouse ? 1.025 : 1)
 
                             Behavior on scale {
                                 NumberAnimation {
-                                    duration: 90
+                                    duration: 150
                                     easing.type: Easing.OutCubic
+                                }
+                            }
+
+                            Behavior on color {
+                                ColorAnimation {
+                                    duration: 150
                                 }
                             }
 
@@ -329,17 +352,18 @@ Scope {
 
                                 IconImage {
                                     anchors.horizontalCenter: parent.horizontalCenter
-                                    implicitSize: 42
+                                    implicitSize: 44
                                     source: Quickshell.iconPath(modelData.icon || "application-x-executable")
                                 }
 
                                 Text {
                                     anchors.horizontalCenter: parent.horizontalCenter
-                                    width: 84
+                                    width: 88
                                     text: modelData.name
-                                    color: Colors.foreground
-                                    font.family: Colors.fontFamily
-                                    font.pixelSize: 10
+                                    color: Theme.colors.text
+                                    font.family: Theme.font.ui
+                                    font.pixelSize: 11
+                                    font.weight: Font.Medium
                                     elide: Text.ElideRight
                                     horizontalAlignment: Text.AlignHCenter
                                 }
@@ -375,16 +399,15 @@ Scope {
                     onClicked: win.menuApp = null
                 }
 
-                Rectangle {
+                Card {
                     id: appMenu
                     z: 2
                     visible: win.menuApp !== null
-                    width: 176
-                    height: menuCol.implicitHeight + 10
-                    radius: 14
-                    color: Qt.alpha(Colors.color0, 0.94)
-                    border.width: 1
-                    border.color: Qt.alpha(Colors.accent, 0.35)
+                    width: 180
+                    height: menuCol.implicitHeight + 14
+                    radiusSize: 18
+                    alpha: 0.9
+                    borderColor: Theme.withAlpha(Theme.colors.accent, 0.22)
                     x: Math.max(8, Math.min(win.menuX - width / 2, parent.width - width - 8))
                     y: Math.max(8, Math.min(win.menuY, parent.height - height - 8))
 
@@ -396,8 +419,8 @@ Scope {
                         id: menuCol
                         anchors.horizontalCenter: parent.horizontalCenter
                         anchors.top: parent.top
-                        anchors.topMargin: 5
-                        width: parent.width - 10
+                        anchors.topMargin: 7
+                        width: parent.width - 14
                         spacing: 2
 
                         Repeater {
@@ -408,17 +431,24 @@ Scope {
                                 width: menuCol.width
                                 height: 32
                                 radius: 10
-                                color: rowMouse.containsMouse && modelData.on ? Qt.alpha(Colors.accent, 0.32) : "transparent"
+                                color: rowMouse.containsMouse && modelData.on ? Theme.withAlpha(Theme.colors.accent, 0.26) : "transparent"
                                 opacity: modelData.on ? 1 : 0.38
+
+                                Behavior on color {
+                                    ColorAnimation {
+                                        duration: 120
+                                    }
+                                }
 
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
                                     anchors.left: parent.left
                                     anchors.leftMargin: 12
                                     text: modelData.label
-                                    color: Colors.foreground
-                                    font.family: Colors.fontFamily
-                                    font.pixelSize: 13
+                                    color: Theme.colors.text
+                                    font.family: Theme.font.ui
+                                    font.pixelSize: 12
+                                    font.weight: Font.Medium
                                 }
 
                                 MouseArea {

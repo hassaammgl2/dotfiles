@@ -76,13 +76,34 @@ Scope {
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: Theme.space.lg
                 width: win.pane
+                radiusSize: 28
+                alpha: 0.82
                 opacity: win.visible ? 1 : 0
+                scale: win.visible ? 1 : 0.975
                 clip: true
 
                 Behavior on opacity {
                     NumberAnimation {
                         duration: Theme.motion.normal
                         easing.type: Theme.motion.enter
+                    }
+                }
+
+                Behavior on scale {
+                    NumberAnimation {
+                        duration: 220
+                        easing.type: Easing.OutCubic
+                    }
+                }
+
+                transform: Translate {
+                    x: win.visible ? 0 : 18
+
+                    Behavior on x {
+                        NumberAnimation {
+                            duration: 220
+                            easing.type: Easing.OutCubic
+                        }
                     }
                 }
 
@@ -156,7 +177,7 @@ Scope {
                             readonly property var entry: modelData
                             width: list.width
                             implicitHeight: inner.implicitHeight + Theme.space.lg
-                            radiusSize: Theme.r.md
+                            radiusSize: 22
 
                             Column {
                                 id: inner
@@ -173,8 +194,8 @@ Scope {
                                     Rectangle {
                                         Layout.preferredWidth: 32
                                         Layout.preferredHeight: 32
-                                        radius: Theme.r.sm
-                                        color: Theme.colors.accentSoft
+                                        radius: 12
+                                        color: Theme.withAlpha(Theme.colors.accent, 0.18)
                                         Text {
                                             anchors.centerIn: parent
                                             visible: !(entry.image && entry.image.length) && !(entry.appIcon && entry.appIcon.length)
@@ -270,7 +291,7 @@ Scope {
                         implicitWidth: 96
                         implicitHeight: 32
                         radiusSize: Theme.r.pill
-                        color: Theme.colors.accentSoft
+                        color: Theme.withAlpha(Theme.colors.accent, 0.18)
                         Text {
                             anchors.centerIn: parent
                             text: "Clear all"

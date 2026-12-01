@@ -154,17 +154,17 @@ Scope {
 
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: "session"
-                        color: Colors.color8
-                        font.family: Colors.fontFamily
+                        text: "Session"
+                        color: Theme.colors.textMuted
+                        font.family: Theme.font.ui
                         font.pixelSize: 13
                     }
 
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: win.currentAction.name
-                        color: Colors.foreground
-                        font.family: Colors.fontFamily
+                        color: Theme.colors.text
+                        font.family: Theme.font.ui
                         font.pixelSize: 28
                         font.weight: Font.DemiBold
                     }
@@ -188,9 +188,9 @@ Scope {
                                 width: win.current === index ? 84 : 72
                                 height: width
                                 radius: width / 2
-                                color: Qt.alpha(modelData.tint, win.current === index ? 0.42 : 0.16)
-                                border.width: win.current === index ? 2 : 0
-                                border.color: modelData.tint
+                                color: Qt.alpha(modelData.tint, win.current === index ? 0.34 : 0.12)
+                                border.width: win.current === index ? 2 : 1
+                                border.color: Qt.alpha(modelData.tint, win.current === index ? 0.9 : 0.25)
 
                                 Behavior on width {
                                     NumberAnimation {
@@ -203,7 +203,7 @@ Scope {
                                     anchors.centerIn: parent
                                     text: modelData.icon
                                     color: modelData.tint
-                                    font.family: Colors.fontFamily
+                                    font.family: Theme.font.icon
                                     font.pixelSize: win.current === index ? 26 : 20
                                 }
                             }

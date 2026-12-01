@@ -252,6 +252,13 @@ hl.layer_rule({
 })
 
 hl.layer_rule({
+    name = "quickshell-widgets",
+    match = { namespace = "quickshell-widgets" },
+    blur = true,
+    ignore_alpha = 0.01,
+})
+
+hl.layer_rule({
     name = "quickshell-bar",
     match = { namespace = "quickshell-bar" },
     blur = false,

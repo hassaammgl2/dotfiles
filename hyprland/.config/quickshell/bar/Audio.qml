@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.theme
 import qs.state
+import qs.components
 
 Item {
     id: root
@@ -13,6 +14,8 @@ Item {
     implicitHeight: btn.implicitHeight
 
     property bool ignoreClick: false
+
+    readonly property bool muted: !OsdState.ready || OsdState.muted
 
     BarButton {
         id: btn
@@ -40,8 +43,8 @@ Item {
 
         visible: false
         color: "transparent"
-        implicitWidth: 280
-        implicitHeight: 320
+        implicitWidth: 300
+        implicitHeight: 360
         onVisibleChanged: visible ? BarState.popupOpened() : BarState.popupClosed()
         grabFocus: true
 
@@ -50,10 +53,10 @@ Item {
             edges: BarState.edge === "right" ? Edges.Left : (BarState.edge === "top" ? Edges.Bottom : (BarState.edge === "bottom" ? Edges.Top : Edges.Right))
             gravity: BarState.edge === "right" ? Edges.Left : (BarState.edge === "top" ? Edges.Bottom : (BarState.edge === "bottom" ? Edges.Top : Edges.Right))
             adjustment: PopupAdjustment.Slide
-            margins.left: 4
-            margins.right: 4
-            margins.top: 4
-            margins.bottom: 4
+            margins.left: 44
+            margins.right: 44
+            margins.top: 12
+            margins.bottom: 12
         }
 
         HyprlandFocusGrab {
@@ -68,70 +71,66 @@ Item {
             }
         }
 
-        Rectangle {
+        Card {
             anchors.fill: parent
-            radius: 16
-            color: Colors.background
-            border.width: 1
-            border.color: Colors.color0
+            radiusSize: 24
+            alpha: 0.82
             clip: true
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: 12
-                spacing: 10
+                anchors.margins: 16
+                spacing: 12
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 8
+                    spacing: 10
 
-                    Text {
-                        text: "Sound"
-                        color: Colors.foreground
-                        font.family: Colors.fontFamily
-                        font.pixelSize: 14
-                        font.weight: Font.DemiBold
+                    Rectangle {
+                        Layout.preferredWidth: 34
+                        Layout.preferredHeight: 34
+                        radius: 11
+                        color: Theme.withAlpha(root.muted ? Theme.colors.textMuted : Theme.colors.accent, 0.16)
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: root.muted ? Theme.icons.volumeMute : Theme.icons.volume
+                            color: root.muted ? Theme.colors.textMuted : Theme.colors.accent
+                            font.family: Theme.font.icon
+                            font.pixelSize: 16
+                        }
+                    }
+
+                    ColumnLayout {
+                        spacing: 1
+
+                        Text {
+                            text: "Sound"
+                            color: Theme.colors.text
+                            font.family: Theme.font.ui
+                            font.pixelSize: 14
+                            font.weight: Font.DemiBold
+                        }
+
+                        Text {
+                            text: root.muted ? "muted" : `${Math.round(OsdState.vol * 100)}%`
+                            color: Theme.colors.textMuted
+                            font.family: Theme.font.ui
+                            font.pixelSize: 10
+                        }
+                    }
+
+                    Item {
                         Layout.fillWidth: true
                     }
 
-                    Text {
-                        text: `${Math.round(OsdState.vol * 100)}%`
-                        color: Colors.color8
-                        font.family: Colors.fontFamily
-                        font.pixelSize: 12
-                    }
-
-                    Rectangle {
-                        width: 42
-                        height: 22
-                        radius: 11
-                        color: OsdState.ready && !OsdState.muted ? Colors.accent : Colors.color0
-
-                        Rectangle {
-                            width: 16
-                            height: 16
-                            radius: 8
-                            anchors.verticalCenter: parent.verticalCenter
-                            x: OsdState.ready && !OsdState.muted ? parent.width - width - 3 : 3
-                            color: Colors.foreground
-
-                            Behavior on x {
-                                NumberAnimation {
-                                    duration: 120
-                                    easing.type: Easing.OutCubic
-                                }
-                            }
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: OsdState.volumeMute(true)
-                        }
+                    Toggle {
+                        checked: OsdState.ready && !OsdState.muted
+                        onClicked: OsdState.volumeMute(true)
                     }
                 }
 
-                PopSlider {
+                Slider {
                     Layout.fillWidth: true
                     value: OsdState.vol
                     dimmed: OsdState.muted
@@ -140,16 +139,24 @@ Item {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 8
+                    spacing: 10
 
-                    Text {
-                        text: OsdState.micMuted ? "󰍭" : "󰍬"
-                        color: OsdState.micMuted ? Colors.color8 : Colors.foreground
-                        font.family: Colors.fontFamily
-                        font.pixelSize: 14
+                    Rectangle {
+                        Layout.preferredWidth: 30
+                        Layout.preferredHeight: 30
+                        radius: 10
+                        color: Theme.withAlpha(OsdState.micMuted ? Theme.colors.textMuted : Theme.colors.accent, 0.14)
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: OsdState.micMuted ? Theme.icons.micOff : Theme.icons.mic
+                            color: OsdState.micMuted ? Theme.colors.textMuted : Theme.colors.accent
+                            font.family: Theme.font.icon
+                            font.pixelSize: 14
+                        }
                     }
 
-                    PopSlider {
+                    Slider {
                         Layout.fillWidth: true
                         value: OsdState.micVol
                         dimmed: OsdState.micMuted
@@ -158,24 +165,33 @@ Item {
 
                     Text {
                         text: `${Math.round(OsdState.micVol * 100)}%`
-                        color: Colors.color8
-                        font.family: Colors.fontFamily
-                        font.pixelSize: 11
+                        color: Theme.colors.textMuted
+                        font.family: Theme.font.ui
+                        font.pixelSize: 10
+                        Layout.preferredWidth: 30
+                        horizontalAlignment: Text.AlignRight
                     }
+                }
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    implicitHeight: 1
+                    color: Theme.withAlpha(Theme.colors.text, 0.07)
                 }
 
                 Text {
                     text: "Output"
-                    color: Colors.color8
-                    font.family: Colors.fontFamily
+                    color: Theme.colors.textMuted
+                    font.family: Theme.font.ui
                     font.pixelSize: 11
+                    font.weight: Font.Medium
                 }
 
                 ListView {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     clip: true
-                    spacing: 4
+                    spacing: 6
                     boundsBehavior: Flickable.StopAtBounds
                     model: OsdState.sinks
 
@@ -183,20 +199,51 @@ Item {
                         required property var modelData
                         readonly property bool current: OsdState.sink && modelData && OsdState.sink.id === modelData.id
                         width: ListView.view.width
-                        height: 36
-                        radius: 10
-                        color: current ? Qt.alpha(Colors.accent, 0.22) : (rowHover.containsMouse ? Qt.alpha(Colors.color0, 0.55) : "transparent")
+                        height: 42
+                        radius: 12
+                        color: current ? Theme.withAlpha(Theme.colors.accent, 0.16) : (rowHover.containsMouse ? Theme.withAlpha(Theme.colors.text, 0.05) : "transparent")
+                        border.width: current ? 1 : 0
+                        border.color: Theme.withAlpha(Theme.colors.accent, 0.28)
 
-                        Text {
+                        RowLayout {
                             anchors.fill: parent
-                            anchors.leftMargin: 10
+                            anchors.leftMargin: 8
                             anchors.rightMargin: 10
-                            text: OsdState.nodeLabel(modelData)
-                            color: Colors.foreground
-                            font.family: Colors.fontFamily
-                            font.pixelSize: 12
-                            elide: Text.ElideRight
-                            verticalAlignment: Text.AlignVCenter
+                            spacing: 8
+
+                            Rectangle {
+                                width: 28
+                                height: 28
+                                radius: 9
+                                color: Theme.withAlpha(Theme.colors.accent, 0.14)
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: Theme.icons.volume
+                                    color: Theme.colors.accent
+                                    font.family: Theme.font.icon
+                                    font.pixelSize: 13
+                                }
+                            }
+
+                            Text {
+                                Layout.fillWidth: true
+                                text: OsdState.nodeLabel(modelData)
+                                color: Theme.colors.text
+                                font.family: Theme.font.ui
+                                font.pixelSize: 12
+                                font.weight: current ? Font.DemiBold : Font.Medium
+                                elide: Text.ElideRight
+                            }
+
+                            Text {
+                                visible: current
+                                text: "✓"
+                                color: Theme.colors.accent
+                                font.family: Theme.font.ui
+                                font.pixelSize: 12
+                                font.weight: Font.Bold
+                            }
                         }
 
                         MouseArea {

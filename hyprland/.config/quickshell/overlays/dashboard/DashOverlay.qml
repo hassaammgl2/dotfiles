@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.theme
 import qs.state
+import qs.components
 
 Scope {
     Variants {
@@ -67,15 +68,13 @@ Scope {
                 }
             }
 
-            Rectangle {
+            Card {
                 id: panel
                 anchors.centerIn: parent
                 width: Math.min(680, parent.width - 48)
                 height: Math.min(480, parent.height - 48)
-                radius: Theme.r.lg
-                color: Theme.withAlpha(Theme.colors.background, 0.96)
-                border.width: 1
-                border.color: Theme.colors.border
+                radiusSize: 28
+                alpha: 0.88
                 opacity: win.visible ? 1 : 0
                 scale: win.visible ? 1 : 0.97
 
@@ -90,6 +89,17 @@ Scope {
                     NumberAnimation {
                         duration: 180
                         easing.type: Easing.OutCubic
+                    }
+                }
+
+                transform: Translate {
+                    y: win.visible ? 0 : 10
+
+                    Behavior on y {
+                        NumberAnimation {
+                            duration: 180
+                            easing.type: Easing.OutCubic
+                        }
                     }
                 }
 
@@ -110,15 +120,15 @@ Scope {
                         Text {
                             text: "󰍛  dashboard"
                             color: Colors.accent
-                            font.family: Colors.fontFamily
+                            font.family: Theme.font.ui
                             font.pixelSize: 15
                             font.weight: Font.DemiBold
                         }
 
                         Text {
                             text: DashState.hostLabel
-                            color: Colors.color8
-                            font.family: Colors.fontFamily
+                            color: Theme.colors.textMuted
+                            font.family: Theme.font.ui
                             font.pixelSize: 11
                         }
 
@@ -128,8 +138,8 @@ Scope {
 
                         Text {
                             text: `load ${DashState.loadLabel}   up ${DashState.uptimeLabel}`
-                            color: Colors.color8
-                            font.family: Colors.fontFamily
+                            color: Theme.colors.textMuted
+                            font.family: Theme.font.ui
                             font.pixelSize: 11
                         }
 
@@ -145,8 +155,8 @@ Scope {
                                 id: openLabel
                                 anchors.centerIn: parent
                                 text: "btop ↵"
-                                color: Colors.foreground
-                                font.family: Colors.fontFamily
+                                color: Theme.colors.text
+                                font.family: Theme.font.ui
                                 font.pixelSize: 10
                             }
 
@@ -168,9 +178,9 @@ Scope {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 88
                         radius: 12
-                        color: Qt.alpha(Colors.color0, 0.28)
+                        color: Qt.alpha(Colors.color0, 0.26)
                         border.width: 1
-                        border.color: Colors.color0
+                        border.color: Theme.withAlpha(Colors.foreground, 0.08)
 
                         ColumnLayout {
                             anchors.fill: parent
@@ -182,14 +192,14 @@ Scope {
                                 Text {
                                     text: "CPU"
                                     color: Colors.accent
-                                    font.family: Colors.fontFamily
+                                    font.family: Theme.font.ui
                                     font.pixelSize: 12
                                     font.weight: Font.DemiBold
                                 }
                                 Text {
                                     text: `${DashState.cpuPct}%`
-                                    color: Colors.foreground
-                                    font.family: Colors.fontFamily
+                                    color: Theme.colors.text
+                                    font.family: Theme.font.ui
                                     font.pixelSize: 18
                                     font.weight: Font.DemiBold
                                 }
@@ -198,8 +208,8 @@ Scope {
                                 }
                                 Text {
                                     text: `${DashState.corePcts.length} cores`
-                                    color: Colors.color8
-                                    font.family: Colors.fontFamily
+                                    color: Theme.colors.textMuted
+                                    font.family: Theme.font.ui
                                     font.pixelSize: 11
                                 }
                             }
@@ -208,7 +218,7 @@ Scope {
                                 Layout.fillWidth: true
                                 height: 10
                                 radius: 5
-                                color: Qt.alpha(Colors.background, 0.7)
+                                color: Qt.alpha(Colors.background, 0.6)
 
                                 Rectangle {
                                     anchors.left: parent.left
@@ -232,7 +242,7 @@ Scope {
                                         width: Math.max(12, (panel.width - 56) / Math.max(1, DashState.corePcts.length) - 3)
                                         height: 8
                                         radius: 3
-                                        color: Qt.alpha(Colors.background, 0.7)
+                                        color: Qt.alpha(Colors.background, 0.6)
 
                                         Rectangle {
                                             anchors.left: parent.left
@@ -284,9 +294,9 @@ Scope {
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
                                 radius: 12
-                                color: Qt.alpha(Colors.color0, 0.28)
+                                color: Qt.alpha(Colors.color0, 0.26)
                                 border.width: 1
-                                border.color: Colors.color0
+                                border.color: Theme.withAlpha(Colors.foreground, 0.08)
 
                                 ColumnLayout {
                                     anchors.fill: parent
@@ -296,15 +306,15 @@ Scope {
                                     Text {
                                         text: modelData.title
                                         color: modelData.tint
-                                        font.family: Colors.fontFamily
+                                        font.family: Theme.font.ui
                                         font.pixelSize: 12
                                         font.weight: Font.DemiBold
                                     }
 
                                     Text {
                                         text: modelData.pct >= 0 ? `${modelData.pct}%` : modelData.label
-                                        color: Colors.foreground
-                                        font.family: Colors.fontFamily
+                                        color: Theme.colors.text
+                                        font.family: Theme.font.ui
                                         font.pixelSize: 18
                                         font.weight: Font.DemiBold
                                     }
@@ -314,7 +324,7 @@ Scope {
                                         height: 8
                                         radius: 4
                                         visible: modelData.pct >= 0
-                                        color: Qt.alpha(Colors.background, 0.7)
+                                        color: Qt.alpha(Colors.background, 0.6)
 
                                         Rectangle {
                                             anchors.left: parent.left
@@ -329,8 +339,8 @@ Scope {
                                     Text {
                                         Layout.fillWidth: true
                                         text: modelData.pct >= 0 ? modelData.label : modelData.sub
-                                        color: Colors.color8
-                                        font.family: Colors.fontFamily
+                                        color: Theme.colors.textMuted
+                                        font.family: Theme.font.ui
                                         font.pixelSize: 11
                                         elide: Text.ElideRight
                                     }
@@ -338,8 +348,8 @@ Scope {
                                     Text {
                                         visible: modelData.pct >= 0
                                         text: modelData.sub
-                                        color: Colors.color8
-                                        font.family: Colors.fontFamily
+                                        color: Theme.colors.textMuted
+                                        font.family: Theme.font.ui
                                         font.pixelSize: 10
                                     }
                                 }
@@ -352,9 +362,9 @@ Scope {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         radius: 12
-                        color: Qt.alpha(Colors.color0, 0.28)
+                        color: Qt.alpha(Colors.color0, 0.26)
                         border.width: 1
-                        border.color: Colors.color0
+                        border.color: Theme.withAlpha(Colors.foreground, 0.08)
                         clip: true
 
                         ColumnLayout {
@@ -367,7 +377,7 @@ Scope {
                                 Text {
                                     text: "PROCESSES"
                                     color: Colors.accent
-                                    font.family: Colors.fontFamily
+                                    font.family: Theme.font.ui
                                     font.pixelSize: 12
                                     font.weight: Font.DemiBold
                                 }
@@ -376,8 +386,8 @@ Scope {
                                 }
                                 Text {
                                     text: "sorted by cpu"
-                                    color: Colors.color8
-                                    font.family: Colors.fontFamily
+                                    color: Theme.colors.textMuted
+                                    font.family: Theme.font.ui
                                     font.pixelSize: 10
                                 }
                             }
@@ -388,36 +398,36 @@ Scope {
                                 Text {
                                     text: "PID"
                                     Layout.preferredWidth: 56
-                                    color: Colors.color8
-                                    font.family: Colors.fontFamily
+                                    color: Theme.colors.textMuted
+                                    font.family: Theme.font.ui
                                     font.pixelSize: 10
                                 }
                                 Text {
                                     text: "USER"
                                     Layout.preferredWidth: 72
-                                    color: Colors.color8
-                                    font.family: Colors.fontFamily
+                                    color: Theme.colors.textMuted
+                                    font.family: Theme.font.ui
                                     font.pixelSize: 10
                                 }
                                 Text {
                                     text: "CPU%"
                                     Layout.preferredWidth: 48
-                                    color: Colors.color8
-                                    font.family: Colors.fontFamily
+                                    color: Theme.colors.textMuted
+                                    font.family: Theme.font.ui
                                     font.pixelSize: 10
                                 }
                                 Text {
                                     text: "MEM%"
                                     Layout.preferredWidth: 48
-                                    color: Colors.color8
-                                    font.family: Colors.fontFamily
+                                    color: Theme.colors.textMuted
+                                    font.family: Theme.font.ui
                                     font.pixelSize: 10
                                 }
                                 Text {
                                     text: "Command"
                                     Layout.fillWidth: true
-                                    color: Colors.color8
-                                    font.family: Colors.fontFamily
+                                    color: Theme.colors.textMuted
+                                    font.family: Theme.font.ui
                                     font.pixelSize: 10
                                 }
                             }
@@ -443,15 +453,15 @@ Scope {
                                         Text {
                                             text: modelData.pid
                                             Layout.preferredWidth: 56
-                                            color: Colors.color8
-                                            font.family: Colors.fontFamily
+                                            color: Theme.colors.textMuted
+                                            font.family: Theme.font.ui
                                             font.pixelSize: 11
                                         }
                                         Text {
                                             text: modelData.user
                                             Layout.preferredWidth: 72
-                                            color: Colors.foreground
-                                            font.family: Colors.fontFamily
+                                            color: Theme.colors.text
+                                            font.family: Theme.font.ui
                                             font.pixelSize: 11
                                             elide: Text.ElideRight
                                         }
@@ -459,21 +469,21 @@ Scope {
                                             text: modelData.cpu.toFixed(1)
                                             Layout.preferredWidth: 48
                                             color: modelData.cpu > 50 ? Colors.secondary : Colors.accent
-                                            font.family: Colors.fontFamily
+                                            font.family: Theme.font.ui
                                             font.pixelSize: 11
                                         }
                                         Text {
                                             text: modelData.mem.toFixed(1)
                                             Layout.preferredWidth: 48
                                             color: Colors.color6
-                                            font.family: Colors.fontFamily
+                                            font.family: Theme.font.ui
                                             font.pixelSize: 11
                                         }
                                         Text {
                                             text: modelData.cmd
                                             Layout.fillWidth: true
-                                            color: Colors.foreground
-                                            font.family: Colors.fontFamily
+                                            color: Theme.colors.text
+                                            font.family: Theme.font.ui
                                             font.pixelSize: 11
                                             elide: Text.ElideRight
                                         }
@@ -493,7 +503,7 @@ Scope {
                         Layout.alignment: Qt.AlignHCenter
                         text: "ALT + D  ·  Esc close  ·  Enter open btop"
                         color: Qt.alpha(Colors.color8, 0.7)
-                        font.family: Colors.fontFamily
+                        font.family: Theme.font.ui
                         font.pixelSize: 10
                     }
                 }

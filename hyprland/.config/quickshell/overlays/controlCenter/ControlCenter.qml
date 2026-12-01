@@ -232,14 +232,35 @@ Scope {
                 anchors.leftMargin: win.inset
                 anchors.verticalCenter: parent.verticalCenter
                 width: win.pane
-                height: Math.min(520, parent.height - Theme.space.xxl)
+                height: Math.min(536, parent.height - Theme.space.xxl)
+                radiusSize: 28
+                alpha: 0.8
                 opacity: win.visible ? 1 : 0
+                scale: win.visible ? 1 : 0.975
                 clip: true
 
                 Behavior on opacity {
                     NumberAnimation {
                         duration: Theme.motion.normal
                         easing.type: Theme.motion.enter
+                    }
+                }
+
+                Behavior on scale {
+                    NumberAnimation {
+                        duration: 220
+                        easing.type: Easing.OutCubic
+                    }
+                }
+
+                transform: Translate {
+                    y: win.visible ? 0 : 14
+
+                    Behavior on y {
+                        NumberAnimation {
+                            duration: 220
+                            easing.type: Easing.OutCubic
+                        }
                     }
                 }
 
@@ -287,11 +308,79 @@ Scope {
                             spacing: Theme.space.sm
 
                             Surface {
+                                id: wifiTile
                                 Layout.fillWidth: true
-                                implicitHeight: 64
-                                radiusSize: Theme.r.md
+                                implicitHeight: 80
+                                radiusSize: 20
+                                alpha: 0.9
+                                color: (root.wifiNet || Networking.wifiEnabled) ? Theme.withAlpha(Theme.colors.accent, 0.16) : Theme.withAlpha(Theme.colors.text, 0.045)
+                                scale: wifiHover.containsMouse ? 1.015 : 1
+                                border.color: (root.wifiNet || Networking.wifiEnabled) ? Theme.withAlpha(Theme.colors.accent, 0.32) : Theme.withAlpha(Theme.colors.text, 0.06)
+
+                                Behavior on scale {
+                                    NumberAnimation {
+                                        duration: 150
+                                        easing.type: Easing.OutCubic
+                                    }
+                                }
+
+                                Behavior on color {
+                                    ColorAnimation {
+                                        duration: 180
+                                    }
+                                }
+
+                                Rectangle {
+                                    width: 30
+                                    height: 30
+                                    radius: 10
+                                    anchors.left: parent.left
+                                    anchors.top: parent.top
+                                    anchors.margins: 10
+                                    color: Theme.withAlpha(Theme.colors.accent, 0.2)
+
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: Theme.icons.wifi
+                                        color: Theme.colors.accent
+                                        font.family: Theme.font.icon
+                                        font.pixelSize: 15
+                                    }
+                                }
+
+                                Column {
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 12
+                                    anchors.right: parent.right
+                                    anchors.rightMargin: 12
+                                    anchors.bottom: parent.bottom
+                                    anchors.bottomMargin: 10
+                                    spacing: 1
+
+                                    Text {
+                                        text: "Wi-Fi"
+                                        color: Theme.colors.text
+                                        font.family: Theme.font.ui
+                                        font.pixelSize: 12
+                                        font.weight: Font.DemiBold
+                                        elide: Text.ElideRight
+                                        width: parent.width
+                                    }
+
+                                    Text {
+                                        text: root.wifiNet ? root.wifiNet.name : (Networking.wifiEnabled ? "Not connected" : "Off")
+                                        color: Theme.colors.textMuted
+                                        font.family: Theme.font.ui
+                                        font.pixelSize: 10
+                                        elide: Text.ElideRight
+                                        width: parent.width
+                                    }
+                                }
+
                                 MouseArea {
+                                    id: wifiHover
                                     anchors.fill: parent
+                                    hoverEnabled: true
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: {
                                         if (!Networking.wifiEnabled)
@@ -300,67 +389,85 @@ Scope {
                                         root.rescan();
                                     }
                                 }
-                                Column {
-                                    anchors.fill: parent
-                                    anchors.margins: Theme.space.sm
-                                    spacing: 2
-                                    Text {
-                                        text: Theme.icons.wifi
-                                        color: Theme.colors.accent
-                                        font.family: Theme.font.icon
-                                        font.pixelSize: Theme.type.icon
-                                    }
-                                    Text {
-                                        text: "Wi-Fi"
-                                        color: Theme.colors.text
-                                        font.family: Theme.font.ui
-                                        font.pixelSize: Theme.type.label
-                                    }
-                                    Text {
-                                        text: root.wifiNet ? root.wifiNet.name : (Networking.wifiEnabled ? "Not connected" : "Off")
-                                        color: Theme.colors.textMuted
-                                        font.family: Theme.font.ui
-                                        font.pixelSize: Theme.type.caption
-                                        elide: Text.ElideRight
-                                        width: parent.width
-                                    }
-                                }
                             }
 
                             Surface {
+                                id: btTile
                                 Layout.fillWidth: true
-                                implicitHeight: 64
-                                radiusSize: Theme.r.md
+                                implicitHeight: 80
+                                radiusSize: 20
+                                alpha: 0.9
+                                color: root.btOn ? Theme.withAlpha(Theme.colors.accent, 0.16) : Theme.withAlpha(Theme.colors.text, 0.045)
+                                scale: btHover.containsMouse ? 1.015 : 1
+                                border.color: root.btOn ? Theme.withAlpha(Theme.colors.accent, 0.32) : Theme.withAlpha(Theme.colors.text, 0.06)
+
+                                Behavior on scale {
+                                    NumberAnimation {
+                                        duration: 150
+                                        easing.type: Easing.OutCubic
+                                    }
+                                }
+
+                                Behavior on color {
+                                    ColorAnimation {
+                                        duration: 180
+                                    }
+                                }
+
+                                Rectangle {
+                                    width: 30
+                                    height: 30
+                                    radius: 10
+                                    anchors.left: parent.left
+                                    anchors.top: parent.top
+                                    anchors.margins: 10
+                                    color: Theme.withAlpha(Theme.colors.accent, 0.2)
+
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: Theme.icons.bluetooth
+                                        color: Theme.colors.accent
+                                        font.family: Theme.font.icon
+                                        font.pixelSize: 15
+                                    }
+                                }
+
+                                Column {
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 12
+                                    anchors.right: parent.right
+                                    anchors.rightMargin: 12
+                                    anchors.bottom: parent.bottom
+                                    anchors.bottomMargin: 10
+                                    spacing: 1
+
+                                    Text {
+                                        text: "Bluetooth"
+                                        color: Theme.colors.text
+                                        font.family: Theme.font.ui
+                                        font.pixelSize: 12
+                                        font.weight: Font.DemiBold
+                                        elide: Text.ElideRight
+                                        width: parent.width
+                                    }
+
+                                    Text {
+                                        text: root.btOn ? "On" : "Off"
+                                        color: Theme.colors.textMuted
+                                        font.family: Theme.font.ui
+                                        font.pixelSize: 10
+                                    }
+                                }
+
                                 MouseArea {
+                                    id: btHover
                                     anchors.fill: parent
+                                    hoverEnabled: true
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: {
                                         if (root.adapter && !root.adapter.enabled)
                                             root.adapter.enabled = true;
                                         root.page = "bt";
-                                    }
-                                }
-                                Column {
-                                    anchors.fill: parent
-                                    anchors.margins: Theme.space.sm
-                                    spacing: 2
-                                    Text {
-                                        text: Theme.icons.bluetooth
-                                        color: Theme.colors.accent
-                                        font.family: Theme.font.icon
-                                        font.pixelSize: Theme.type.icon
-                                    }
-                                    Text {
-                                        text: "Bluetooth"
-                                        color: Theme.colors.text
-                                        font.family: Theme.font.ui
-                                        font.pixelSize: Theme.type.label
-                                    }
-                                    Text {
-                                        text: root.btOn ? "On" : "Off"
-                                        color: Theme.colors.textMuted
-                                        font.family: Theme.font.ui
-                                        font.pixelSize: Theme.type.caption
                                     }
                                 }
                             }
@@ -520,8 +627,9 @@ Scope {
                                 Layout.fillWidth: true
                                 Surface {
                                     Layout.fillWidth: true
-                                    implicitHeight: 36
-                                    radiusSize: Theme.r.sm
+                                    implicitHeight: 38
+                                    radiusSize: 12
+                                    color: Theme.withAlpha(Theme.colors.text, 0.06)
                                     MouseArea {
                                         anchors.fill: parent
                                         cursorShape: Qt.PointingHandCursor
@@ -532,14 +640,15 @@ Scope {
                                         text: "Cancel"
                                         color: Theme.colors.text
                                         font.family: Theme.font.ui
-                                        font.pixelSize: Theme.type.label
+                                        font.pixelSize: 12
+                                        font.weight: Font.Medium
                                     }
                                 }
                                 Surface {
                                     Layout.fillWidth: true
-                                    implicitHeight: 36
-                                    radiusSize: Theme.r.sm
-                                    color: Theme.colors.accentSoft
+                                    implicitHeight: 38
+                                    radiusSize: 12
+                                    color: Theme.colors.accent
                                     MouseArea {
                                         anchors.fill: parent
                                         cursorShape: Qt.PointingHandCursor
@@ -548,9 +657,9 @@ Scope {
                                     Text {
                                         anchors.centerIn: parent
                                         text: "Connect"
-                                        color: Theme.colors.accent
+                                        color: Theme.colors.onAccent
                                         font.family: Theme.font.ui
-                                        font.pixelSize: Theme.type.label
+                                        font.pixelSize: 12
                                         font.weight: Font.DemiBold
                                     }
                                 }
@@ -567,28 +676,58 @@ Scope {
                             delegate: Rectangle {
                                 required property var modelData
                                 width: ListView.view ? ListView.view.width : 0
-                                height: 40
-                                radius: Theme.r.sm
-                                color: modelData && modelData.connected ? Theme.colors.accentSoft : (rowH.containsMouse ? Theme.colors.surfaceElevated : "transparent")
+                                height: 44
+                                radius: 12
+                                color: modelData && modelData.connected ? Theme.withAlpha(Theme.colors.accent, 0.16) : (rowH.containsMouse ? Theme.withAlpha(Theme.colors.text, 0.055) : "transparent")
+                                border.width: modelData && modelData.connected ? 1 : 0
+                                border.color: Theme.withAlpha(Theme.colors.accent, 0.28)
+
+                                Behavior on color {
+                                    ColorAnimation {
+                                        duration: 140
+                                    }
+                                }
+
                                 RowLayout {
                                     anchors.fill: parent
-                                    anchors.leftMargin: Theme.space.sm
-                                    anchors.rightMargin: Theme.space.sm
-                                    Text {
-                                        text: Theme.icons.wifi
-                                        color: Theme.colors.text
-                                        font.family: Theme.font.icon
-                                        font.pixelSize: Theme.type.iconSm
+                                    anchors.leftMargin: 12
+                                    anchors.rightMargin: 12
+                                    spacing: 10
+
+                                    Rectangle {
+                                        width: 28
+                                        height: 28
+                                        radius: 9
+                                        color: Theme.withAlpha(Theme.colors.accent, 0.16)
+                                        Text {
+                                            anchors.centerIn: parent
+                                            text: Theme.icons.wifi
+                                            color: Theme.colors.accent
+                                            font.family: Theme.font.icon
+                                            font.pixelSize: 13
+                                        }
                                     }
+
                                     Text {
                                         text: modelData ? modelData.name : ""
                                         color: Theme.colors.text
                                         font.family: Theme.font.ui
-                                        font.pixelSize: Theme.type.label
+                                        font.pixelSize: 12
+                                        font.weight: Font.Medium
                                         elide: Text.ElideRight
                                         Layout.fillWidth: true
                                     }
+
+                                    Text {
+                                        visible: modelData && modelData.connected
+                                        text: "connected"
+                                        color: Theme.colors.accent
+                                        font.family: Theme.font.ui
+                                        font.pixelSize: 9
+                                        font.weight: Font.DemiBold
+                                    }
                                 }
+
                                 MouseArea {
                                     id: rowH
                                     anchors.fill: parent
@@ -635,18 +774,38 @@ Scope {
                             delegate: Rectangle {
                                 required property var modelData
                                 width: ListView.view.width
-                                height: 42
-                                radius: Theme.r.sm
-                                color: modelData.connected ? Theme.colors.accentSoft : (btH.containsMouse ? Theme.colors.surfaceElevated : "transparent")
+                                height: 48
+                                radius: 12
+                                color: modelData.connected ? Theme.withAlpha(Theme.colors.accent, 0.16) : (btH.containsMouse ? Theme.withAlpha(Theme.colors.text, 0.055) : "transparent")
+                                border.width: modelData.connected ? 1 : 0
+                                border.color: Theme.withAlpha(Theme.colors.accent, 0.28)
+
+                                Behavior on color {
+                                    ColorAnimation {
+                                        duration: 140
+                                    }
+                                }
+
                                 RowLayout {
                                     anchors.fill: parent
-                                    anchors.margins: Theme.space.sm
-                                    Text {
-                                        text: modelData.connected ? Theme.icons.bluetoothConn : Theme.icons.bluetooth
-                                        color: Theme.colors.text
-                                        font.family: Theme.font.icon
-                                        font.pixelSize: Theme.type.icon
+                                    anchors.leftMargin: 12
+                                    anchors.rightMargin: 12
+                                    spacing: 10
+
+                                    Rectangle {
+                                        width: 30
+                                        height: 30
+                                        radius: 10
+                                        color: Theme.withAlpha(Theme.colors.accent, 0.16)
+                                        Text {
+                                            anchors.centerIn: parent
+                                            text: modelData.connected ? Theme.icons.bluetoothConn : Theme.icons.bluetooth
+                                            color: Theme.colors.accent
+                                            font.family: Theme.font.icon
+                                            font.pixelSize: 14
+                                        }
                                     }
+
                                     ColumnLayout {
                                         Layout.fillWidth: true
                                         spacing: 0
@@ -654,7 +813,8 @@ Scope {
                                             text: modelData.name || modelData.deviceName || "device"
                                             color: Theme.colors.text
                                             font.family: Theme.font.ui
-                                            font.pixelSize: Theme.type.label
+                                            font.pixelSize: 12
+                                            font.weight: Font.Medium
                                             elide: Text.ElideRight
                                             Layout.fillWidth: true
                                         }
@@ -662,10 +822,11 @@ Scope {
                                             text: modelData.connected ? "connected" : (modelData.paired ? "paired" : "available")
                                             color: modelData.connected ? Theme.colors.accent : Theme.colors.textMuted
                                             font.family: Theme.font.ui
-                                            font.pixelSize: Theme.type.caption
+                                            font.pixelSize: 10
                                         }
                                     }
                                 }
+
                                 MouseArea {
                                     id: btH
                                     anchors.fill: parent

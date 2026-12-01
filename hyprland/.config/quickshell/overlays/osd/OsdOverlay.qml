@@ -69,13 +69,33 @@ Scope {
 
             Card {
                 anchors.fill: parent
-                radiusSize: Theme.r.lg
+                radiusSize: 27
+                alpha: 0.84
                 opacity: OsdState.visible ? 1 : 0
+                scale: OsdState.visible ? 1 : 0.94
 
                 Behavior on opacity {
                     NumberAnimation {
                         duration: Theme.motion.fast
                         easing.type: Theme.motion.enter
+                    }
+                }
+
+                Behavior on scale {
+                    NumberAnimation {
+                        duration: 160
+                        easing.type: Easing.OutCubic
+                    }
+                }
+
+                transform: Translate {
+                    y: OsdState.visible ? 0 : 8
+
+                    Behavior on y {
+                        NumberAnimation {
+                            duration: 160
+                            easing.type: Easing.OutCubic
+                        }
                     }
                 }
 
@@ -85,13 +105,19 @@ Scope {
                     anchors.rightMargin: Theme.space.md
                     spacing: Theme.space.md
 
-                    Text {
-                        text: OsdState.icon
-                        color: OsdState.dimmed ? Theme.colors.textMuted : Theme.colors.accent
-                        font.family: Theme.font.icon
-                        font.pixelSize: Theme.type.iconLg
-                        Layout.preferredWidth: 24
-                        horizontalAlignment: Text.AlignHCenter
+                    Rectangle {
+                        Layout.preferredWidth: 34
+                        Layout.preferredHeight: 34
+                        radius: 11
+                        color: Theme.withAlpha(OsdState.dimmed ? Theme.colors.textMuted : Theme.colors.accent, 0.16)
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: OsdState.icon
+                            color: OsdState.dimmed ? Theme.colors.textMuted : Theme.colors.accent
+                            font.family: Theme.font.icon
+                            font.pixelSize: Theme.type.iconLg
+                        }
                     }
 
                     Slider {

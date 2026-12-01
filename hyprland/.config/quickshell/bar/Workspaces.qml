@@ -66,21 +66,31 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     radius: 13
-                    color: btn.focused ? Colors.accent : (btn.exists ? Qt.alpha(Colors.foreground, 0.16) : "transparent")
-                    border.width: btn.focused || btn.exists ? 0 : 1
-                    border.color: Qt.alpha(Colors.foreground, 0.32)
+                    color: btn.focused ? Qt.alpha(Colors.accent, 0.8) : (btn.exists ? Qt.alpha(Colors.foreground, 0.1) : "transparent")
+                    border.width: btn.focused ? 1 : (btn.exists ? 0 : 1)
+                    border.color: btn.focused ? Qt.alpha(Colors.accent, 0.9) : Qt.alpha(Colors.foreground, 0.2)
                 }
 
                 Text {
                     anchors.centerIn: parent
                     text: `${btn.wsId}`
                     color: btn.focused ? Colors.background : (btn.exists ? Colors.foreground : Colors.color8)
-                    font.family: Colors.fontFamily
-                    font.pixelSize: 11
-                    font.weight: btn.focused ? Font.DemiBold : Font.Normal
+                    font.family: Theme.font.ui
+                    font.pixelSize: 10
+                    font.weight: btn.focused ? Font.DemiBold : Font.Medium
+                }
+
+                scale: wsHover.containsMouse ? 1.12 : 1
+
+                Behavior on scale {
+                    NumberAnimation {
+                        duration: 140
+                        easing.type: Easing.OutCubic
+                    }
                 }
 
                 MouseArea {
+                    id: wsHover
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor

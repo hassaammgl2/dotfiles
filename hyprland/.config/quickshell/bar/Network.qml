@@ -7,6 +7,7 @@ import QtQuick.Layouts
 import QtQuick.Controls
 import qs.theme
 import qs.state
+import qs.components
 
 Item {
     id: root
@@ -356,7 +357,7 @@ Item {
         visible: false
         color: "transparent"
         implicitWidth: 300
-        implicitHeight: 420
+        implicitHeight: 480
         onVisibleChanged: visible ? BarState.popupOpened() : BarState.popupClosed()
         grabFocus: true
 
@@ -365,10 +366,10 @@ Item {
             edges: BarState.edge === "right" ? Edges.Left : (BarState.edge === "top" ? Edges.Bottom : (BarState.edge === "bottom" ? Edges.Top : Edges.Right))
             gravity: BarState.edge === "right" ? Edges.Left : (BarState.edge === "top" ? Edges.Bottom : (BarState.edge === "bottom" ? Edges.Top : Edges.Right))
             adjustment: PopupAdjustment.Slide
-            margins.left: 4
-            margins.right: 4
-            margins.top: 4
-            margins.bottom: 4
+            margins.left: 44
+            margins.right: 44
+            margins.top: 12
+            margins.bottom: 12
         }
 
         HyprlandFocusGrab {
@@ -383,113 +384,112 @@ Item {
             }
         }
 
-        Rectangle {
+        Card {
             anchors.fill: parent
-            radius: 18
-            color: Qt.alpha(Colors.background, 0.96)
-            border.width: 1
-            border.color: Colors.color0
+            radiusSize: 24
+            alpha: 0.82
             clip: true
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: 14
+                anchors.margins: 16
                 spacing: 10
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 8
+                    spacing: 10
 
-                    Text {
-                        text: "Wi‑Fi"
-                        color: Colors.foreground
-                        font.family: Colors.fontFamily
-                        font.pixelSize: 14
-                        font.weight: Font.DemiBold
+                    Rectangle {
+                        Layout.preferredWidth: 34
+                        Layout.preferredHeight: 34
+                        radius: 11
+                        color: Theme.withAlpha((root.wiredDev || root.wifiNet) ? Theme.colors.accent : Theme.colors.textMuted, 0.16)
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: root.wiredDev ? "󰈀" : (!Networking.wifiEnabled ? "󰤮" : (root.wifiNet ? root.wifiIcon(root.signalPct) : "󰤫"))
+                            color: (root.wiredDev || root.wifiNet) ? Theme.colors.accent : Theme.colors.textMuted
+                            font.family: Theme.font.icon
+                            font.pixelSize: 16
+                        }
+                    }
+
+                    ColumnLayout {
+                        spacing: 1
+
+                        Text {
+                            text: "Wi‑Fi"
+                            color: Theme.colors.text
+                            font.family: Theme.font.ui
+                            font.pixelSize: 14
+                            font.weight: Font.DemiBold
+                        }
+
+                        Text {
+                            text: !Networking.wifiEnabled ? "off" : (root.wiredDev ? root.wiredDev.name : (root.wifiNet ? root.wifiNet.name : "not connected"))
+                            color: Theme.colors.textMuted
+                            font.family: Theme.font.ui
+                            font.pixelSize: 10
+                            elide: Text.ElideRight
+                            Layout.fillWidth: true
+                        }
+                    }
+
+                    Item {
                         Layout.fillWidth: true
                     }
 
-                    Text {
-                        text: "󰑐"
-                        color: scanHover.containsMouse ? Colors.accent : Colors.color8
-                        font.family: Colors.fontFamily
-                        font.pixelSize: 14
+                    Rectangle {
+                        width: 30
+                        height: 30
+                        radius: 10
                         visible: Networking.wifiEnabled
+                        color: scanHover.containsMouse ? Theme.withAlpha(Theme.colors.accent, 0.18) : Theme.withAlpha(Theme.colors.text, 0.05)
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: "󰑐"
+                            color: scanHover.containsMouse ? Theme.colors.accent : Theme.colors.textMuted
+                            font.family: Theme.font.icon
+                            font.pixelSize: 13
+                        }
 
                         MouseArea {
                             id: scanHover
                             anchors.fill: parent
-                            anchors.margins: -6
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: root.rescan()
                         }
                     }
 
-                    Rectangle {
-                        width: 42
-                        height: 22
-                        radius: 11
-                        color: Networking.wifiEnabled ? Colors.accent : Colors.color0
-
-                        Rectangle {
-                            width: 16
-                            height: 16
-                            radius: 8
-                            anchors.verticalCenter: parent.verticalCenter
-                            x: Networking.wifiEnabled ? parent.width - width - 3 : 3
-                            color: Colors.foreground
-
-                            Behavior on x {
-                                NumberAnimation {
-                                    duration: 120
-                                    easing.type: Easing.OutCubic
-                                }
-                            }
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                Networking.wifiEnabled = !Networking.wifiEnabled;
-                                if (Networking.wifiEnabled) {
-                                    if (root.wifiDev)
-                                        root.wifiDev.scannerEnabled = true;
-                                    root.rescan();
-                                }
+                    Toggle {
+                        checked: Networking.wifiEnabled
+                        onClicked: {
+                            Networking.wifiEnabled = !Networking.wifiEnabled;
+                            if (Networking.wifiEnabled) {
+                                if (root.wifiDev)
+                                    root.wifiDev.scannerEnabled = true;
+                                root.rescan();
                             }
                         }
                     }
-                }
-
-                Text {
-                    visible: !!root.wifiNet
-                    text: root.wifiNet ? root.wifiNet.name : ""
-                    color: Colors.accent
-                    font.family: Colors.fontFamily
-                    font.pixelSize: 11
-                    elide: Text.ElideRight
-                    Layout.fillWidth: true
                 }
 
                 RowLayout {
                     Layout.fillWidth: true
                     visible: root.iface.length > 0 && (!!root.wifiNet || !!root.wiredDev)
-                    spacing: 12
+                    spacing: 10
 
-                    Text {
-                        text: `↓ ${root.fmtSpeed(root.downBps)}`
-                        color: Colors.foreground
-                        font.family: Colors.fontFamily
-                        font.pixelSize: 11
+                    M3Chip {
+                        icon: "↓"
+                        text: root.fmtSpeed(root.downBps)
                     }
 
-                    Text {
-                        text: `↑ ${root.fmtSpeed(root.upBps)}`
-                        color: Colors.color8
-                        font.family: Colors.fontFamily
-                        font.pixelSize: 11
+                    M3Chip {
+                        icon: "↑"
+                        text: root.fmtSpeed(root.upBps)
+                        subtle: true
                     }
 
                     Item {
@@ -500,22 +500,21 @@ Item {
                 Text {
                     visible: root.statusMsg.length > 0 && !root.askingPass
                     text: root.statusMsg
-                    color: Colors.color8
-                    font.family: Colors.fontFamily
+                    color: Theme.colors.textMuted
+                    font.family: Theme.font.ui
                     font.pixelSize: 11
                     elide: Text.ElideRight
                     Layout.fillWidth: true
                 }
 
-                // Full password panel for new / other networks
-                Rectangle {
+                // Password panel
+                Surface {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     visible: root.askingPass
-                    radius: 14
-                    color: Qt.alpha(Colors.color0, 0.35)
-                    border.width: 1
-                    border.color: Qt.alpha(Colors.accent, 0.45)
+                    radiusSize: 16
+                    color: Theme.withAlpha(Theme.colors.text, 0.04)
+                    border.color: Theme.withAlpha(Theme.colors.accent, 0.25)
 
                     ColumnLayout {
                         anchors.fill: parent
@@ -523,21 +522,30 @@ Item {
                         spacing: 12
 
                         Text {
-                            text: "connect to network"
-                            color: Colors.color8
-                            font.family: Colors.fontFamily
+                            text: "Connect to network"
+                            color: Theme.colors.textMuted
+                            font.family: Theme.font.ui
                             font.pixelSize: 11
+                            font.weight: Font.Medium
                         }
 
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 10
 
-                            Text {
-                                text: root.wifiIcon(root.pendingSignal)
-                                color: Colors.accent
-                                font.family: Colors.fontFamily
-                                font.pixelSize: 22
+                            Rectangle {
+                                Layout.preferredWidth: 38
+                                Layout.preferredHeight: 38
+                                radius: 12
+                                color: Theme.withAlpha(Theme.colors.accent, 0.16)
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: root.wifiIcon(root.pendingSignal)
+                                    color: Theme.colors.accent
+                                    font.family: Theme.font.icon
+                                    font.pixelSize: 18
+                                }
                             }
 
                             ColumnLayout {
@@ -546,8 +554,8 @@ Item {
 
                                 Text {
                                     text: root.pendingSsid
-                                    color: Colors.foreground
-                                    font.family: Colors.fontFamily
+                                    color: Theme.colors.text
+                                    font.family: Theme.font.ui
                                     font.pixelSize: 14
                                     font.weight: Font.DemiBold
                                     elide: Text.ElideRight
@@ -556,9 +564,9 @@ Item {
 
                                 Text {
                                     text: "secured · enter password"
-                                    color: Colors.color8
-                                    font.family: Colors.fontFamily
-                                    font.pixelSize: 11
+                                    color: Theme.colors.textMuted
+                                    font.family: Theme.font.ui
+                                    font.pixelSize: 10
                                 }
                             }
                         }
@@ -566,8 +574,8 @@ Item {
                         Text {
                             visible: root.statusMsg.length > 0
                             text: root.statusMsg
-                            color: Colors.secondary
-                            font.family: Colors.fontFamily
+                            color: Theme.colors.accent
+                            font.family: Theme.font.ui
                             font.pixelSize: 11
                             wrapMode: Text.Wrap
                             Layout.fillWidth: true
@@ -582,37 +590,37 @@ Item {
                                 Layout.fillWidth: true
                                 echoMode: root.showPass ? TextInput.Normal : TextInput.Password
                                 placeholderText: "Wi‑Fi password"
-                                color: Colors.foreground
-                                placeholderTextColor: Colors.color8
-                                font.family: Colors.fontFamily
-                                font.pixelSize: 13
+                                color: Theme.colors.text
+                                placeholderTextColor: Theme.colors.textMuted
+                                font.family: Theme.font.ui
+                                font.pixelSize: 12
                                 enabled: !root.busy
                                 background: Rectangle {
                                     radius: 12
-                                    color: Colors.background
+                                    color: Theme.withAlpha(Theme.colors.text, 0.05)
                                     border.width: 1
-                                    border.color: passField.activeFocus ? Colors.accent : Colors.color0
+                                    border.color: passField.activeFocus ? Theme.withAlpha(Theme.colors.accent, 0.6) : Theme.withAlpha(Theme.colors.text, 0.08)
                                 }
                                 leftPadding: 12
                                 rightPadding: 12
-                                topPadding: 10
-                                bottomPadding: 10
+                                topPadding: 11
+                                bottomPadding: 11
                                 onAccepted: root.submitPass()
                             }
 
                             Rectangle {
-                                width: 40
-                                height: 40
+                                width: 42
+                                height: 42
                                 radius: 12
-                                color: Qt.alpha(Colors.color0, eyeHover.containsMouse ? 0.9 : 0.5)
+                                color: eyeHover.containsMouse ? Theme.withAlpha(Theme.colors.text, 0.1) : Theme.withAlpha(Theme.colors.text, 0.05)
                                 border.width: 1
-                                border.color: Colors.color0
+                                border.color: Theme.withAlpha(Theme.colors.text, 0.08)
 
                                 Text {
                                     anchors.centerIn: parent
-                                    text: root.showPass ? "󰈉" : "󰈈"
-                                    color: Colors.foreground
-                                    font.family: Colors.fontFamily
+                                    text: root.showPass ? Theme.icons.eyeOff : Theme.icons.eye
+                                    color: Theme.colors.text
+                                    font.family: Theme.font.icon
                                     font.pixelSize: 16
                                 }
 
@@ -634,20 +642,19 @@ Item {
                             Layout.fillWidth: true
                             spacing: 8
 
-                            Rectangle {
+                            Surface {
                                 Layout.fillWidth: true
-                                height: 40
-                                radius: 12
-                                color: Qt.alpha(Colors.color0, cancelHover.containsMouse ? 0.8 : 0.45)
-                                border.width: 1
-                                border.color: Colors.color0
+                                implicitHeight: 42
+                                radiusSize: 12
+                                color: Theme.withAlpha(Theme.colors.text, 0.06)
 
                                 Text {
                                     anchors.centerIn: parent
-                                    text: "cancel"
-                                    color: Colors.foreground
-                                    font.family: Colors.fontFamily
-                                    font.pixelSize: 13
+                                    text: "Cancel"
+                                    color: Theme.colors.text
+                                    font.family: Theme.font.ui
+                                    font.pixelSize: 12
+                                    font.weight: Font.Medium
                                 }
 
                                 MouseArea {
@@ -662,21 +669,19 @@ Item {
                                 }
                             }
 
-                            Rectangle {
+                            Surface {
                                 Layout.fillWidth: true
-                                height: 40
-                                radius: 12
+                                implicitHeight: 42
+                                radiusSize: 12
                                 opacity: root.busy ? 0.6 : 1
-                                color: Qt.alpha(Colors.accent, connectHover.containsMouse ? 0.55 : 0.28)
-                                border.width: 1
-                                border.color: Qt.alpha(Colors.accent, 0.7)
+                                color: Theme.colors.accent
 
                                 Text {
                                     anchors.centerIn: parent
-                                    text: root.busy ? "connecting…" : "connect"
-                                    color: Colors.foreground
-                                    font.family: Colors.fontFamily
-                                    font.pixelSize: 13
+                                    text: root.busy ? "connecting…" : "Connect"
+                                    color: Theme.colors.onAccent
+                                    font.family: Theme.font.ui
+                                    font.pixelSize: 12
                                     font.weight: Font.DemiBold
                                 }
 
@@ -698,29 +703,52 @@ Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     clip: true
-                    spacing: 4
+                    spacing: 0
                     boundsBehavior: Flickable.StopAtBounds
                     visible: Networking.wifiEnabled && !root.askingPass
                     model: root.wifiDev ? root.wifiDev.networks : null
 
-                    delegate: Rectangle {
+                    delegate: Item {
+                        id: netRow
                         required property var modelData
+                        required property int index
                         width: ListView.view ? ListView.view.width : 0
-                        height: 44
-                        radius: 12
-                        color: modelData && modelData.connected ? Qt.alpha(Colors.accent, 0.22) : (rowHover.containsMouse ? Qt.alpha(Colors.color0, 0.55) : "transparent")
+                        height: 52
+
+                        Rectangle {
+                            anchors.fill: parent
+                            anchors.margins: 2
+                            radius: 12
+                            color: modelData && modelData.connected ? Theme.withAlpha(Theme.colors.accent, 0.16) : (rowHover.containsMouse ? Theme.withAlpha(Theme.colors.text, 0.045) : "transparent")
+                            border.width: modelData && modelData.connected ? 1 : 0
+                            border.color: Theme.withAlpha(Theme.colors.accent, 0.28)
+
+                            Behavior on color {
+                                ColorAnimation {
+                                    duration: 140
+                                }
+                            }
+                        }
 
                         RowLayout {
                             anchors.fill: parent
-                            anchors.leftMargin: 10
-                            anchors.rightMargin: 10
-                            spacing: 8
+                            anchors.leftMargin: 8
+                            anchors.rightMargin: 12
+                            spacing: 9
 
-                            Text {
-                                text: root.wifiIcon(root.pctOf(modelData))
-                                color: Colors.foreground
-                                font.family: Colors.fontFamily
-                                font.pixelSize: 14
+                            Rectangle {
+                                width: 30
+                                height: 30
+                                radius: 10
+                                color: Theme.withAlpha(Theme.colors.accent, 0.14)
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: root.wifiIcon(root.pctOf(modelData))
+                                    color: Theme.colors.accent
+                                    font.family: Theme.font.icon
+                                    font.pixelSize: 14
+                                }
                             }
 
                             ColumnLayout {
@@ -729,9 +757,10 @@ Item {
 
                                 Text {
                                     text: modelData ? modelData.name : ""
-                                    color: Colors.foreground
-                                    font.family: Colors.fontFamily
+                                    color: Theme.colors.text
+                                    font.family: Theme.font.ui
                                     font.pixelSize: 12
+                                    font.weight: Font.Medium
                                     elide: Text.ElideRight
                                     Layout.fillWidth: true
                                 }
@@ -748,19 +777,39 @@ Item {
                                             return "saved · tap to join";
                                         return root.isOpen(modelData) ? "open" : "secured · password needed";
                                     }
-                                    color: modelData && modelData.connected ? Colors.accent : Colors.color8
-                                    font.family: Colors.fontFamily
+                                    color: modelData && modelData.connected ? Theme.colors.accent : Theme.colors.textMuted
+                                    font.family: Theme.font.ui
                                     font.pixelSize: 10
                                 }
                             }
 
                             Text {
-                                visible: modelData && !root.isOpen(modelData)
+                                visible: modelData && modelData.connected
+                                text: "✓"
+                                color: Theme.colors.accent
+                                font.family: Theme.font.ui
+                                font.pixelSize: 12
+                                font.weight: Font.Bold
+                            }
+
+                            Text {
+                                visible: modelData && !root.isOpen(modelData) && !(modelData && modelData.connected)
                                 text: ""
-                                color: Colors.color8
-                                font.family: Colors.fontFamily
+                                color: Theme.colors.textMuted
+                                font.family: Theme.font.icon
                                 font.pixelSize: 10
                             }
+                        }
+
+                        Rectangle {
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.bottom: parent.bottom
+                            anchors.leftMargin: 12
+                            anchors.rightMargin: 12
+                            height: 1
+                            color: Theme.withAlpha(Theme.colors.text, 0.05)
+                            visible: netRow.index < (ListView.view ? ListView.view.count - 1 : 0)
                         }
 
                         MouseArea {
@@ -776,18 +825,18 @@ Item {
                     Text {
                         anchors.centerIn: parent
                         visible: !root.wifiDev || root.netCount === 0
-                        text: !root.wifiDev ? "no wifi device" : (root.statusMsg === "scanning…" ? "scanning…" : "no networks · tap 󰑐")
-                        color: Colors.color8
-                        font.family: Colors.fontFamily
-                        font.pixelSize: 12
+                        text: !root.wifiDev ? "no wifi device" : (root.statusMsg === "scanning…" ? "scanning…" : "no networks · tap refresh")
+                        color: Theme.colors.textMuted
+                        font.family: Theme.font.ui
+                        font.pixelSize: 11
                     }
                 }
 
                 Text {
                     visible: !Networking.wifiEnabled
                     text: "Wi‑Fi is off"
-                    color: Colors.color8
-                    font.family: Colors.fontFamily
+                    color: Theme.colors.textMuted
+                    font.family: Theme.font.ui
                     font.pixelSize: 12
                     Layout.alignment: Qt.AlignHCenter
                 }

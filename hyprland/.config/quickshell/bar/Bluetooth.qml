@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.theme
 import qs.state
+import qs.components
 
 Item {
     id: root
@@ -95,8 +96,8 @@ Item {
 
         visible: false
         color: "transparent"
-        implicitWidth: 280
-        implicitHeight: 360
+        implicitWidth: 300
+        implicitHeight: 420
         onVisibleChanged: visible ? BarState.popupOpened() : BarState.popupClosed()
         grabFocus: true
 
@@ -105,10 +106,10 @@ Item {
             edges: BarState.edge === "right" ? Edges.Left : (BarState.edge === "top" ? Edges.Bottom : (BarState.edge === "bottom" ? Edges.Top : Edges.Right))
             gravity: BarState.edge === "right" ? Edges.Left : (BarState.edge === "top" ? Edges.Bottom : (BarState.edge === "bottom" ? Edges.Top : Edges.Right))
             adjustment: PopupAdjustment.Slide
-            margins.left: 4
-            margins.right: 4
-            margins.top: 4
-            margins.bottom: 4
+            margins.left: 44
+            margins.right: 44
+            margins.top: 12
+            margins.bottom: 12
         }
 
         HyprlandFocusGrab {
@@ -123,81 +124,76 @@ Item {
             }
         }
 
-        Rectangle {
+        Card {
             anchors.fill: parent
-            radius: 16
-            color: Colors.background
-            border.width: 1
-            border.color: Colors.color0
+            radiusSize: 24
+            alpha: 0.82
             clip: true
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: 12
-                spacing: 10
+                anchors.margins: 16
+                spacing: 12
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 8
+                    spacing: 10
 
-                    Text {
-                        text: "Bluetooth"
-                        color: Colors.foreground
-                        font.family: Colors.fontFamily
-                        font.pixelSize: 14
-                        font.weight: Font.DemiBold
+                    Rectangle {
+                        Layout.preferredWidth: 34
+                        Layout.preferredHeight: 34
+                        radius: 11
+                        color: Theme.withAlpha(root.powered ? Theme.colors.accent : Theme.colors.textMuted, 0.16)
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: root.powered ? (root.connectedCount > 0 ? "󰂱" : "") : "󰂲"
+                            color: root.powered ? Theme.colors.accent : Theme.colors.textMuted
+                            font.family: Theme.font.icon
+                            font.pixelSize: 16
+                        }
+                    }
+
+                    ColumnLayout {
+                        spacing: 1
+
+                        Text {
+                            text: "Bluetooth"
+                            color: Theme.colors.text
+                            font.family: Theme.font.ui
+                            font.pixelSize: 14
+                            font.weight: Font.DemiBold
+                        }
+
+                        Text {
+                            text: root.powered ? (root.connectedCount > 0 ? `${root.connectedCount} connected` : (root.adapter && root.adapter.discovering ? "scanning…" : "on")) : "off"
+                            color: Theme.colors.textMuted
+                            font.family: Theme.font.ui
+                            font.pixelSize: 10
+                        }
+                    }
+
+                    Item {
                         Layout.fillWidth: true
                     }
 
-                    Rectangle {
-                        width: 42
-                        height: 22
-                        radius: 11
-                        color: root.powered ? Colors.accent : Colors.color0
-
-                        Rectangle {
-                            width: 16
-                            height: 16
-                            radius: 8
-                            anchors.verticalCenter: parent.verticalCenter
-                            x: root.powered ? parent.width - width - 3 : 3
-                            color: Colors.foreground
-
-                            Behavior on x {
-                                NumberAnimation {
-                                    duration: 120
-                                    easing.type: Easing.OutCubic
-                                }
-                            }
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                if (!root.adapter)
-                                    return;
-                                root.adapter.enabled = !root.adapter.enabled;
-                                if (root.adapter.enabled)
-                                    root.adapter.discovering = true;
-                            }
+                    Toggle {
+                        checked: root.powered
+                        onClicked: {
+                            if (!root.adapter)
+                                return;
+                            root.adapter.enabled = !root.adapter.enabled;
+                            if (root.adapter.enabled)
+                                root.adapter.discovering = true;
                         }
                     }
-                }
-
-                Text {
-                    visible: root.powered && root.adapter && root.adapter.discovering
-                    text: "scanning…"
-                    color: Colors.accent
-                    font.family: Colors.fontFamily
-                    font.pixelSize: 11
                 }
 
                 ListView {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     clip: true
-                    spacing: 4
+                    spacing: 6
                     boundsBehavior: Flickable.StopAtBounds
                     visible: root.powered
                     model: root.deviceList
@@ -205,21 +201,37 @@ Item {
                     delegate: Rectangle {
                         required property var modelData
                         width: ListView.view.width
-                        height: 42
-                        radius: 10
-                        color: modelData.connected ? Qt.alpha(Colors.accent, 0.22) : (rowHover.containsMouse ? Qt.alpha(Colors.color0, 0.55) : "transparent")
+                        height: 50
+                        radius: 12
+                        color: modelData.connected ? Theme.withAlpha(Theme.colors.accent, 0.16) : (rowHover.containsMouse ? Theme.withAlpha(Theme.colors.text, 0.05) : "transparent")
+                        border.width: modelData.connected ? 1 : 0
+                        border.color: Theme.withAlpha(Theme.colors.accent, 0.28)
+
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: 140
+                            }
+                        }
 
                         RowLayout {
                             anchors.fill: parent
                             anchors.leftMargin: 8
-                            anchors.rightMargin: 8
-                            spacing: 8
+                            anchors.rightMargin: 12
+                            spacing: 9
 
-                            Text {
-                                text: modelData.connected ? "󰂱" : ""
-                                color: Colors.foreground
-                                font.family: Colors.fontFamily
-                                font.pixelSize: 14
+                            Rectangle {
+                                width: 30
+                                height: 30
+                                radius: 10
+                                color: Theme.withAlpha(Theme.colors.accent, 0.14)
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: modelData.connected ? "󰂱" : ""
+                                    color: Theme.colors.accent
+                                    font.family: Theme.font.icon
+                                    font.pixelSize: 14
+                                }
                             }
 
                             ColumnLayout {
@@ -228,9 +240,10 @@ Item {
 
                                 Text {
                                     text: root.labelOf(modelData)
-                                    color: Colors.foreground
-                                    font.family: Colors.fontFamily
+                                    color: Theme.colors.text
+                                    font.family: Theme.font.ui
                                     font.pixelSize: 12
+                                    font.weight: Font.Medium
                                     elide: Text.ElideRight
                                     Layout.fillWidth: true
                                 }
@@ -242,10 +255,19 @@ Item {
                                             return `${st}  ·  ${Math.round(modelData.battery <= 1 ? modelData.battery * 100 : modelData.battery)}%`;
                                         return st;
                                     }
-                                    color: modelData.connected ? Colors.accent : Colors.color8
-                                    font.family: Colors.fontFamily
+                                    color: modelData.connected ? Theme.colors.accent : Theme.colors.textMuted
+                                    font.family: Theme.font.ui
                                     font.pixelSize: 10
                                 }
+                            }
+
+                            Text {
+                                visible: modelData.connected
+                                text: "✓"
+                                color: Theme.colors.accent
+                                font.family: Theme.font.ui
+                                font.pixelSize: 12
+                                font.weight: Font.Bold
                             }
                         }
 
@@ -274,18 +296,18 @@ Item {
                     Text {
                         anchors.centerIn: parent
                         visible: parent.count === 0
-                        text: "scanning…"
-                        color: Colors.color8
-                        font.family: Colors.fontFamily
-                        font.pixelSize: 12
+                        text: root.adapter && root.adapter.discovering ? "scanning…" : "No devices"
+                        color: Theme.colors.textMuted
+                        font.family: Theme.font.ui
+                        font.pixelSize: 11
                     }
                 }
 
                 Text {
                     visible: !root.powered
                     text: "Bluetooth is off"
-                    color: Colors.color8
-                    font.family: Colors.fontFamily
+                    color: Theme.colors.textMuted
+                    font.family: Theme.font.ui
                     font.pixelSize: 12
                     Layout.alignment: Qt.AlignHCenter
                 }

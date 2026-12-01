@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.theme
 import qs.state
+import qs.components
 
 Item {
     id: root
@@ -34,8 +35,8 @@ Item {
 
         visible: false
         color: "transparent"
-        implicitWidth: 280
-        implicitHeight: 118
+        implicitWidth: 300
+        implicitHeight: 148
         onVisibleChanged: visible ? BarState.popupOpened() : BarState.popupClosed()
         grabFocus: true
 
@@ -44,10 +45,10 @@ Item {
             edges: BarState.edge === "right" ? Edges.Left : (BarState.edge === "top" ? Edges.Bottom : (BarState.edge === "bottom" ? Edges.Top : Edges.Right))
             gravity: BarState.edge === "right" ? Edges.Left : (BarState.edge === "top" ? Edges.Bottom : (BarState.edge === "bottom" ? Edges.Top : Edges.Right))
             adjustment: PopupAdjustment.Slide
-            margins.left: 4
-            margins.right: 4
-            margins.top: 4
-            margins.bottom: 4
+            margins.left: 44
+            margins.right: 44
+            margins.top: 12
+            margins.bottom: 12
         }
 
         HyprlandFocusGrab {
@@ -62,40 +63,61 @@ Item {
             }
         }
 
-        Rectangle {
+        Card {
             anchors.fill: parent
-            radius: 16
-            color: Colors.background
-            border.width: 1
-            border.color: Colors.color0
+            radiusSize: 24
+            alpha: 0.82
             clip: true
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: 12
-                spacing: 12
+                anchors.margins: 16
+                spacing: 14
 
                 RowLayout {
                     Layout.fillWidth: true
+                    spacing: 10
 
-                    Text {
-                        text: "Brightness"
-                        color: Colors.foreground
-                        font.family: Colors.fontFamily
-                        font.pixelSize: 14
-                        font.weight: Font.DemiBold
-                        Layout.fillWidth: true
+                    Rectangle {
+                        Layout.preferredWidth: 34
+                        Layout.preferredHeight: 34
+                        radius: 11
+                        color: Theme.withAlpha(Theme.colors.accent, 0.16)
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: Theme.icons.brightness
+                            color: Theme.colors.accent
+                            font.family: Theme.font.icon
+                            font.pixelSize: 16
+                        }
                     }
 
-                    Text {
-                        text: `${Math.round(OsdState.bri * 100)}%`
-                        color: Colors.color8
-                        font.family: Colors.fontFamily
-                        font.pixelSize: 12
+                    ColumnLayout {
+                        spacing: 1
+
+                        Text {
+                            text: "Brightness"
+                            color: Theme.colors.text
+                            font.family: Theme.font.ui
+                            font.pixelSize: 14
+                            font.weight: Font.DemiBold
+                        }
+
+                        Text {
+                            text: `${Math.round(OsdState.bri * 100)}%`
+                            color: Theme.colors.textMuted
+                            font.family: Theme.font.ui
+                            font.pixelSize: 10
+                        }
+                    }
+
+                    Item {
+                        Layout.fillWidth: true
                     }
                 }
 
-                PopSlider {
+                Slider {
                     Layout.fillWidth: true
                     value: OsdState.bri
                     onApplied: next => OsdState.setBri(next, true)
