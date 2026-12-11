@@ -33,17 +33,9 @@
       "rev": "5be654f2232c10ddcad19c1607a67b6b4b78fc29",
       "src": "https://github.com/lewis6991/gitsigns.nvim"
     },
-    "image.nvim": {
-      "rev": "365e2ace0f619164ae6fd2f6f1d2807775dd6849",
-      "src": "https://github.com/3rd/image.nvim"
-    },
     "indent-blankline.nvim": {
       "rev": "d28a3f70721c79e3c5f6693057ae929f3d9c0a03",
       "src": "https://github.com/lukas-reineke/indent-blankline.nvim"
-    },
-    "jupytext.nvim": {
-      "rev": "c8baf3ad344c59b3abd461ecc17fc16ec44d0f7b",
-      "src": "https://github.com/GCBallesteros/jupytext.nvim"
     },
     "lualine.nvim": {
       "rev": "221ce6b2d999187044529f49da6554a92f740a96",
@@ -52,11 +44,6 @@
     "mini.pairs": {
       "rev": "4a014143fcb4e9df26198ccb3ecff3b9e77a048c",
       "src": "https://github.com/echasnovski/mini.pairs"
-    },
-    "molten-nvim": {
-      "rev": "a286aa914d9a154bc359131aab788b5a077a5a99",
-      "src": "https://github.com/benlubas/molten-nvim",
-      "version": "1.0.0 - 2.0.0"
     },
     "neo-tree.nvim": {
       "rev": "ebd66767191714e008ce73b769518a763ff31bdc",

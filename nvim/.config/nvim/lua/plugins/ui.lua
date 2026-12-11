@@ -139,7 +139,6 @@ return {
         { "<leader>t", group = "terminal" },
         { "<leader>u", group = "ui" },
         { "<leader>m", group = "macros" },
-        { "<leader>n", group = "notebook" },
         { "<leader>c", group = "code" },
         { "<leader>s", group = "session" },
         { "<leader>p", group = "project" },
